@@ -24,6 +24,7 @@ import {
   Wind,
   Zap,
 } from 'lucide-react';
+import epicGameCoverImg from './assets/images/epic_game_cover_1795798099055.jpg';
 import { SaveSlotsModal } from './components/SaveSlotsModal';
 import { UpgradeShopModal } from './components/UpgradeShopModal';
 import { VirtualJoystick } from './components/VirtualJoystick';
@@ -64,40 +65,52 @@ function sanitizeSaveData(raw: Partial<SaveData> | null | undefined, mutedFallba
   if (!raw) return { ...createDefaultSave(), muted: mutedFallback };
   const activeRunRaw = raw.activeRun;
   const activeRun: RunSnapshot | null =
-    activeRunRaw && typeof activeRunRaw.levelIndex === 'number'
+    activeRunRaw && Number.isFinite(activeRunRaw.levelIndex)
       ? {
-          levelIndex: Math.min(LEVELS.length - 1, Math.max(0, activeRunRaw.levelIndex)),
+          levelIndex: Math.min(LEVELS.length - 1, Math.max(0, Math.floor(activeRunRaw.levelIndex))),
           checkpointReached: Boolean(activeRunRaw.checkpointReached),
-          checkpointX: typeof activeRunRaw.checkpointX === 'number' ? activeRunRaw.checkpointX : 60,
-          checkpointY: typeof activeRunRaw.checkpointY === 'number' ? activeRunRaw.checkpointY : 300,
-          hp: typeof activeRunRaw.hp === 'number' ? Math.max(1, activeRunRaw.hp) : 6,
-          arrows: typeof activeRunRaw.arrows === 'number' ? Math.max(0, activeRunRaw.arrows) : 4,
-          power: typeof activeRunRaw.power === 'number' ? Math.min(100, Math.max(0, activeRunRaw.power)) : 0,
-          extraLives: typeof activeRunRaw.extraLives === 'number' ? Math.max(0, activeRunRaw.extraLives) : undefined,
-          totalTime: typeof activeRunRaw.totalTime === 'number' ? Math.max(0, activeRunRaw.totalTime) : 0,
-          savedAt: typeof activeRunRaw.savedAt === 'number' ? activeRunRaw.savedAt : Date.now(),
+          checkpointX: Number.isFinite(activeRunRaw.checkpointX) ? activeRunRaw.checkpointX : 60,
+          checkpointY: Number.isFinite(activeRunRaw.checkpointY) ? activeRunRaw.checkpointY : 300,
+          hp: Number.isFinite(activeRunRaw.hp) ? Math.max(1, activeRunRaw.hp) : 6,
+          arrows: Number.isFinite(activeRunRaw.arrows) ? Math.max(0, activeRunRaw.arrows) : 4,
+          power: Number.isFinite(activeRunRaw.power) ? Math.min(100, Math.max(0, activeRunRaw.power)) : 0,
+          extraLives:
+            typeof activeRunRaw.extraLives === 'number' && Number.isFinite(activeRunRaw.extraLives)
+              ? Math.max(0, activeRunRaw.extraLives)
+              : undefined,
+          totalTime: Number.isFinite(activeRunRaw.totalTime) ? Math.max(0, activeRunRaw.totalTime) : 0,
+          savedAt: Number.isFinite(activeRunRaw.savedAt) ? activeRunRaw.savedAt : Date.now(),
         }
       : null;
 
   return {
     unlockedLevel:
-      typeof raw.unlockedLevel === 'number'
-        ? Math.min(LEVELS.length - 1, Math.max(0, raw.unlockedLevel))
+      typeof raw.unlockedLevel === 'number' && Number.isFinite(raw.unlockedLevel)
+        ? Math.min(LEVELS.length - 1, Math.max(0, Math.floor(raw.unlockedLevel)))
         : 0,
     bestTimes: raw.bestTimes ?? {},
     bestRanks: raw.bestRanks ?? {},
-    totalBestRun: typeof raw.totalBestRun === 'number' ? raw.totalBestRun : null,
+    totalBestRun:
+      typeof raw.totalBestRun === 'number' && Number.isFinite(raw.totalBestRun)
+        ? raw.totalBestRun
+        : null,
     muted: typeof raw.muted === 'boolean' ? raw.muted : mutedFallback,
-    essence: typeof raw.essence === 'number' ? Math.max(0, raw.essence) : 45,
+    essence:
+      typeof raw.essence === 'number' && Number.isFinite(raw.essence)
+        ? Math.max(0, raw.essence)
+        : 45,
     upgrades: {
       ...DEFAULT_UPGRADES,
       ...(raw.upgrades ?? {}),
     },
     seenStoryLevels: Array.isArray(raw.seenStoryLevels)
-      ? raw.seenStoryLevels.filter((n) => typeof n === 'number')
+      ? raw.seenStoryLevels.filter((n) => typeof n === 'number' && Number.isFinite(n))
       : [],
     activeRun,
-    lastSavedAt: typeof raw.lastSavedAt === 'number' ? raw.lastSavedAt : null,
+    lastSavedAt:
+      typeof raw.lastSavedAt === 'number' && Number.isFinite(raw.lastSavedAt)
+        ? raw.lastSavedAt
+        : null,
   };
 }
 
@@ -180,9 +193,9 @@ function BowIcon({ className = 'w-5 h-5' }: { className?: string }) {
 
 const SPEAKER_THEME: Record<StorySpeaker, { border: string; badge: string; accentText: string }> = {
   G2fango: {
-    border: 'border-sky-400/65',
-    badge: 'bg-sky-500/20 text-sky-200 border-sky-400/50',
-    accentText: 'text-sky-300',
+    border: 'border-teal-400/70',
+    badge: 'bg-teal-500/20 text-teal-100 border-teal-400/55',
+    accentText: 'text-teal-300',
   },
   Ada: {
     border: 'border-amber-400/65',
@@ -204,16 +217,11 @@ const SPEAKER_THEME: Record<StorySpeaker, { border: string; badge: string; accen
 function renderSpeakerIcon(speaker: StorySpeaker) {
   if (speaker === 'G2fango') {
     return (
-      <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path
-          d="M5 4L9.5 11.5L12 8.5L14.5 11.5L19 4L16.5 13.5L12 19L7.5 13.5L5 4Z"
-          fill="#38bdf8"
-          stroke="#fde047"
-          strokeWidth="1.4"
-          strokeLinejoin="round"
-        />
-        <polygon points="12,10 14,13 12,16.5 10,13" fill="#fef08a" />
-      </svg>
+      <img
+        src="/assets/aistudio/IMG_0592_80f3b036.jpeg"
+        alt="G2fango"
+        className="w-6 h-6 object-cover object-top rounded border border-teal-300/80 shrink-0"
+      />
     );
   }
   if (speaker === 'Ada') {
@@ -621,6 +629,7 @@ export default function App() {
               hp: currentHud.maxHp,
               arrows: currentHud.maxArrows,
               power: Math.round(currentHud.heroPower),
+              extraLives: currentHud.extraLives,
               totalTime: currentTotalTime,
               savedAt: now,
             };
@@ -849,6 +858,8 @@ export default function App() {
   }, [hud.screen]);
 
   const currentLevel = LEVELS[hud.levelIndex] ?? LEVELS[0];
+  const selectedLevelObj = LEVELS[selectedStartLevel] ?? LEVELS[0];
+  const activeSpeakerTheme = SPEAKER_THEME[hud.storySpeaker] ?? SPEAKER_THEME.Narrador;
   const isPlayingOrPaused = hud.screen === 'play' || hud.screen === 'pause';
 
   return (
@@ -986,22 +997,38 @@ export default function App() {
           {hud.screen === 'play' && !hud.storyActive && (
             <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between p-3 sm:p-4">
               <div className="flex items-start justify-between gap-4">
-                {/* Top-left: Health, Discipline Shield, Humor, Meteor & Phase 2 Power */}
-                <div className="bg-slate-950/88 border border-slate-800/90 rounded-lg px-3 py-2 flex flex-col gap-1.5 min-w-[195px] max-w-[245px]">
-                  <div className="flex items-center flex-wrap gap-1">
-                    {Array.from({ length: hud.maxHp }).map((_, i) => (
-                      <span
-                        key={i}
-                        className={`text-sm leading-none ${
-                          i < hud.hp ? 'text-rose-400' : 'text-slate-700'
-                        }`}
-                      >
-                        ♥
-                      </span>
-                    ))}
-                    <span className="ml-auto text-[11px] font-mono-tabular text-slate-400">
-                      {hud.hp}/{hud.maxHp}
-                    </span>
+                {/* Top-left: Protagonist Portrait, Health, Discipline Shield, Humor, Meteor & Phase 2 Power */}
+                <div className="bg-slate-950/88 border border-slate-800/90 rounded-lg px-3 py-2 flex flex-col gap-1.5 min-w-[205px] max-w-[255px]">
+                  <div className="flex items-center gap-2">
+                    <img
+                      src="/assets/aistudio/IMG_0592_80f3b036.jpeg"
+                      alt="Protagonista"
+                      className={`w-8 h-9 object-cover object-top rounded-md border shrink-0 ${
+                        hud.heroPhase2 ? 'border-amber-300' : 'border-teal-400/75'
+                      }`}
+                    />
+                    <div className="flex-1 min-w-0 flex flex-col gap-0.5">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-[11px] font-display font-bold text-teal-200 truncate">
+                          G2fango
+                        </span>
+                        <span className="text-[11px] font-mono-tabular text-slate-400">
+                          {hud.hp}/{hud.maxHp}
+                        </span>
+                      </div>
+                      <div className="flex items-center flex-wrap gap-1">
+                        {Array.from({ length: hud.maxHp }).map((_, i) => (
+                          <span
+                            key={i}
+                            className={`text-sm leading-none ${
+                              i < hud.hp ? 'text-rose-400' : 'text-slate-700'
+                            }`}
+                          >
+                            ♥
+                          </span>
+                        ))}
+                      </div>
+                    </div>
                   </div>
 
                   <div className="flex items-center justify-between gap-2 text-[10px] font-mono-tabular text-amber-200">
@@ -1151,7 +1178,7 @@ export default function App() {
                                   : 'bg-gradient-to-r from-fuchsia-500 to-violet-400'
                           }`}
                           style={{
-                            width: `${Math.max(0, Math.round((hud.bossHp / hud.bossMaxHp) * 100))}%`,
+                            width: `${hud.bossMaxHp > 0 ? Math.max(0, Math.round((hud.bossHp / hud.bossMaxHp) * 100)) : 0}%`,
                           }}
                         />
                         <span aria-hidden="true" className="absolute inset-y-0 left-1/4 w-px bg-slate-950/75" />
@@ -1203,7 +1230,7 @@ export default function App() {
                                   : 'bg-gradient-to-r from-rose-500 to-fuchsia-400'
                           }`}
                           style={{
-                            width: `${Math.max(0, Math.round((hud.miniBossHp / hud.miniBossMaxHp) * 100))}%`,
+                            width: `${hud.miniBossMaxHp > 0 ? Math.max(0, Math.round((hud.miniBossHp / hud.miniBossMaxHp) * 100)) : 0}%`,
                           }}
                         />
                         <span aria-hidden="true" className="absolute inset-y-0 left-1/4 w-px bg-slate-950/75" />
@@ -1510,14 +1537,14 @@ export default function App() {
                   }
                 }}
                 className={`pointer-events-auto mx-auto w-full max-w-2xl bg-gradient-to-b from-[#0b1022]/96 to-[#060812]/96 border ${
-                  SPEAKER_THEME[hud.storySpeaker].border
+                  activeSpeakerTheme.border
                 } rounded-xl p-4 sm:p-5 shadow-[0_16px_42px_rgba(0,0,0,0.8)] flex flex-col gap-2.5`}
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
                     <span
                       className={`px-2.5 py-1 rounded border text-xs font-display font-bold flex items-center gap-1.5 ${
-                        SPEAKER_THEME[hud.storySpeaker].badge
+                        activeSpeakerTheme.badge
                       }`}
                     >
                       {renderSpeakerIcon(hud.storySpeaker)}
@@ -1559,7 +1586,7 @@ export default function App() {
                   {revealedChars < hud.storyText.length && (
                     <span
                       aria-hidden="true"
-                      className={`inline-block w-1.5 h-4 ml-0.5 align-middle bg-current ${SPEAKER_THEME[hud.storySpeaker].accentText}`}
+                      className={`inline-block w-1.5 h-4 ml-0.5 align-middle bg-current ${activeSpeakerTheme.accentText}`}
                     />
                   )}
                 </p>
@@ -1597,7 +1624,7 @@ export default function App() {
           {hud.screen === 'title' && (
             <div className="absolute inset-0 z-20 overflow-hidden bg-gradient-to-br from-[#090b16] via-[#131026] to-[#070812]">
               <img
-                src="/src/assets/images/epic_game_cover_1795798099055.jpg"
+                src={epicGameCoverImg}
                 alt="G2fango empuñando su espada celestial junto a Ada frente a El Vacío bajo el eclipse"
                 referrerPolicy="no-referrer"
                 className="absolute inset-0 w-full h-full object-cover object-center select-none pointer-events-none"
@@ -1625,13 +1652,31 @@ export default function App() {
                     <span aria-hidden="true" className="text-amber-400/80">·</span>
                     <span>Diálogos con Voz</span>
                   </div>
+                  <div className="mt-3 inline-flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg bg-slate-950/75 border border-teal-400/45">
+                    <img
+                      src="/assets/aistudio/IMG_0592_80f3b036.jpeg"
+                      alt="Protagonista 3D"
+                      className="w-9 h-10 object-cover object-top rounded border border-teal-300/70 shrink-0"
+                    />
+                    <div className="leading-tight pr-1">
+                      <p className="text-[11px] font-display font-bold text-teal-200">Protagonista 3D</p>
+                      <p className="text-[10px] text-slate-300">Avatar inspirado en tu imagen</p>
+                    </div>
+                    <a
+                      href="/models/protagonista_3d.glb"
+                      download="protagonista_3d.glb"
+                      className="ml-1 px-2 py-1 rounded bg-teal-500/20 hover:bg-teal-500/35 border border-teal-400/50 text-[10px] font-mono-tabular font-semibold text-teal-200 whitespace-nowrap transition-colors"
+                    >
+                      .GLB
+                    </a>
+                  </div>
                 </div>
 
                 {/* PC Menu Navigation Panels */}
                 {titlePanel === 'main' && (
                   <div className="my-4 flex flex-col items-start gap-3">
                     <div className="text-xs text-slate-300 font-mono-tabular">
-                      <span>{LEVELS[selectedStartLevel].name}</span>
+                      <span>{selectedLevelObj.name}</span>
                       {saveData.bestTimes[selectedStartLevel] !== undefined && (
                         <>
                           <span aria-hidden="true" className="mx-2 text-slate-500">·</span>
@@ -1791,7 +1836,7 @@ export default function App() {
                       onClick={() => engineRef.current?.startNewGame(selectedStartLevel)}
                       className="mt-1 w-full px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-bold text-sm transition-colors cursor-pointer whitespace-nowrap"
                     >
-                      Iniciar {LEVELS[selectedStartLevel].shortName}
+                      Iniciar {selectedLevelObj.shortName}
                     </button>
                   </div>
                 )}

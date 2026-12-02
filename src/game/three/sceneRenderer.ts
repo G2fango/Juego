@@ -341,7 +341,7 @@ export class ThreeSceneRenderer {
       this.allyRig.healRingMesh
     );
 
-    // Sculpted Dash Ghost Silhouette Pool (5 ghost clones matching armored hero, V-crest & sword trail)
+    // Sculpted Dash Ghost Silhouette Pool (5 athletic protagonist ghost clones matching short-sleeve torso, hair silhouette & sword trail)
     const ghostMat = this.persistentTracker.mat(
       new THREE.MeshBasicMaterial({
         color: 0x38e1ff,
@@ -350,39 +350,34 @@ export class ThreeSceneRenderer {
         depthWrite: false,
       })
     );
-    const ghostBodyGeo = this.persistentTracker.geo(new THREE.CapsuleGeometry(0.18, 0.46, 6, 10));
-    const ghostHeadGeo = this.persistentTracker.geo(new THREE.SphereGeometry(0.165, 12, 10));
-    const ghostShoulderGeo = this.persistentTracker.geo(new THREE.SphereGeometry(0.11, 8, 6));
-    const ghostCrestGeo = this.persistentTracker.geo(new THREE.ConeGeometry(0.032, 0.16, 4));
+    const ghostBodyGeo = this.persistentTracker.geo(new THREE.CapsuleGeometry(0.175, 0.44, 6, 10));
+    const ghostHeadGeo = this.persistentTracker.geo(new THREE.SphereGeometry(0.175, 12, 10));
+    const ghostSleeveGeo = this.persistentTracker.geo(new THREE.CylinderGeometry(0.08, 0.085, 0.16, 8));
+    const ghostLegGeo = this.persistentTracker.geo(new THREE.CylinderGeometry(0.085, 0.072, 0.46, 8));
     const ghostSwordGeo = this.persistentTracker.geo(new THREE.BoxGeometry(0.74, 0.055, 0.03));
-    const ghostCapeGeo = this.persistentTracker.geo(
-      new THREE.CylinderGeometry(0.2, 0.32, 0.68, 10, 1, true, -Math.PI * 0.38, Math.PI * 0.76)
-    );
     for (let i = 0; i < 5; i++) {
       const g = new THREE.Group();
       const matClone = this.persistentTracker.mat(ghostMat.clone());
       const bodyMesh = new THREE.Mesh(ghostBodyGeo, matClone);
-      bodyMesh.position.y = 0.72;
+      bodyMesh.position.y = 0.74;
       const headMesh = new THREE.Mesh(ghostHeadGeo, matClone);
       headMesh.position.y = 1.24;
-      const pauldronL = new THREE.Mesh(ghostShoulderGeo, matClone);
-      pauldronL.position.set(0.02, 0.94, 0.24);
-      const pauldronR = new THREE.Mesh(ghostShoulderGeo, matClone);
-      pauldronR.position.set(0.02, 0.94, -0.24);
-      const crestL = new THREE.Mesh(ghostCrestGeo, matClone);
-      crestL.position.set(0.14, 1.4, 0.06);
-      crestL.rotation.set(-0.45, 0, -0.28);
-      const crestR = new THREE.Mesh(ghostCrestGeo, matClone);
-      crestR.position.set(0.14, 1.4, -0.06);
-      crestR.rotation.set(0.45, 0, -0.28);
+      const sleeveL = new THREE.Mesh(ghostSleeveGeo, matClone);
+      sleeveL.position.set(0.02, 0.86, 0.26);
+      sleeveL.rotation.z = 0.3;
+      const sleeveR = new THREE.Mesh(ghostSleeveGeo, matClone);
+      sleeveR.position.set(0.02, 0.86, -0.26);
+      sleeveR.rotation.z = 0.3;
+      const legMeshL = new THREE.Mesh(ghostLegGeo, matClone);
+      legMeshL.position.set(0.08, 0.25, 0.11);
+      legMeshL.rotation.z = -0.32;
+      const legMeshR = new THREE.Mesh(ghostLegGeo, matClone);
+      legMeshR.position.set(-0.08, 0.25, -0.11);
+      legMeshR.rotation.z = 0.38;
       const swordMesh = new THREE.Mesh(ghostSwordGeo, matClone);
       swordMesh.position.set(0.32, 0.78, 0.24);
       swordMesh.rotation.z = -0.22;
-      const capeMesh = new THREE.Mesh(ghostCapeGeo, matClone);
-      capeMesh.position.set(-0.24, 0.74, 0);
-      capeMesh.rotation.y = -Math.PI * 0.5;
-      capeMesh.rotation.z = -0.52;
-      g.add(bodyMesh, headMesh, pauldronL, pauldronR, crestL, crestR, swordMesh, capeMesh);
+      g.add(bodyMesh, headMesh, sleeveL, sleeveR, legMeshL, legMeshR, swordMesh);
       g.visible = false;
       this.dynamicRoot.add(g);
       this.dashGhostPool.push(g);
@@ -2541,25 +2536,30 @@ export class ThreeSceneRenderer {
       this.heroRig.skirtBack.rotation.z = -0.44;
     }
 
-    // Animated dual-joint headband ribbons & hierarchical 4-segment draped crimson cloak
-    const windSpeed = isDashing || isPhase2Active ? 0.72 : 0.14 + speedNorm * 0.44;
-    const ribbonDroop = (1 - Math.min(1, windSpeed * 1.4)) * 0.42;
-    const ribbonPhase = frame * (0.28 + speedNorm * 0.18);
-    const ribbonFlutter = Math.sin(ribbonPhase) * (0.14 + speedNorm * 0.2);
-    this.heroRig.ribbonL.rotation.z = ribbonDroop + ribbonFlutter * 0.7;
-    this.heroRig.ribbonL2.rotation.z =
-      -ribbonDroop * 0.35 + Math.sin(ribbonPhase - 1.1) * (0.16 + speedNorm * 0.24);
-    this.heroRig.ribbonR.rotation.z = ribbonDroop + 0.05 - ribbonFlutter * 0.65;
-    this.heroRig.ribbonR2.rotation.z =
-      -ribbonDroop * 0.3 - Math.sin(ribbonPhase - 1.0) * (0.15 + speedNorm * 0.22);
+    // Astral energy ribbons & cloak reveal ONLY during Phase II (keeps photo silhouette clean in normal form)
+    this.heroRig.ribbonL.visible = isPhase2Active;
+    this.heroRig.ribbonR.visible = isPhase2Active;
+    this.heroRig.capeSegs[0].visible = isPhase2Active;
+    if (isPhase2Active) {
+      const windSpeed = 0.72;
+      const ribbonDroop = (1 - Math.min(1, windSpeed * 1.4)) * 0.42;
+      const ribbonPhase = frame * (0.28 + speedNorm * 0.18);
+      const ribbonFlutter = Math.sin(ribbonPhase) * (0.14 + speedNorm * 0.2);
+      this.heroRig.ribbonL.rotation.z = ribbonDroop + ribbonFlutter * 0.7;
+      this.heroRig.ribbonL2.rotation.z =
+        -ribbonDroop * 0.35 + Math.sin(ribbonPhase - 1.1) * (0.16 + speedNorm * 0.24);
+      this.heroRig.ribbonR.rotation.z = ribbonDroop + 0.05 - ribbonFlutter * 0.65;
+      this.heroRig.ribbonR2.rotation.z =
+        -ribbonDroop * 0.3 - Math.sin(ribbonPhase - 1.0) * (0.15 + speedNorm * 0.22);
 
-    this.heroRig.capeSegs[0].rotation.z =
-      -0.24 - (isDashing ? 0.78 : isPhase2Active ? 0.48 : speedNorm * 0.54) + Math.sin(frame * 0.18) * 0.04;
-    for (let i = 1; i < this.heroRig.capeSegs.length; i++) {
-      this.heroRig.capeSegs[i].rotation.z =
-        -0.05 -
-        speedNorm * 0.06 +
-        Math.sin(frame * (0.2 + speedNorm * 0.08) - i * 0.95) * (0.06 + speedNorm * 0.065);
+      this.heroRig.capeSegs[0].rotation.z =
+        -0.24 - (isDashing ? 0.78 : 0.48) + Math.sin(frame * 0.18) * 0.04;
+      for (let i = 1; i < this.heroRig.capeSegs.length; i++) {
+        this.heroRig.capeSegs[i].rotation.z =
+          -0.05 -
+          speedNorm * 0.06 +
+          Math.sin(frame * (0.2 + speedNorm * 0.08) - i * 0.95) * (0.06 + speedNorm * 0.065);
+      }
     }
 
     // Hero Phase 2 Wings, Crown, Halo & Orbiting Runes Animation
@@ -2754,13 +2754,13 @@ export class ThreeSceneRenderer {
       this.heroRig.legR.position.set(scatter * 0.52, 0.48 - scatter * 0.34, -0.125 - scatter * 0.42);
       this.heroRig.legR.rotation.set(-scatter * 0.65, 0, -scatter * 1.35);
 
-      this.heroRig.swordArmPivot.position.set(0.06 + scatter * 0.86, 0.42 - scatter * 0.25, 0.285 + scatter * 0.44);
+      this.heroRig.swordArmPivot.position.set(0.05 + scatter * 0.86, 0.42 - scatter * 0.25, 0.28 + scatter * 0.44);
       this.heroRig.swordArmPivot.rotation.set(scatter * 0.9, scatter * 0.8, -1.6 * scatter);
 
-      this.heroRig.offArmPivot.position.set(0.04 - scatter * 0.84, 0.42 - scatter * 0.28, -0.295 - scatter * 0.42);
+      this.heroRig.offArmPivot.position.set(0.03 - scatter * 0.84, 0.42 - scatter * 0.28, -0.28 - scatter * 0.42);
       this.heroRig.offArmPivot.rotation.set(-scatter * 0.85, -scatter * 0.7, 1.55 * scatter);
 
-      this.heroRig.swordGroup.position.set(0.09 + scatter * 0.78, -0.155 - scatter * 0.24, scatter * 0.25);
+      this.heroRig.swordGroup.position.set(0.08 + scatter * 0.78, -0.155 - scatter * 0.24, scatter * 0.25);
       this.heroRig.swordGroup.rotation.set(scatter * 1.3, scatter * 2.2, -0.52 - scatter * 1.8);
 
       this.heroRig.capeSegs[0].position.set(-0.02 - scatter * 0.65, 0.48 - scatter * 0.32, scatter * 0.18);
@@ -2785,13 +2785,13 @@ export class ThreeSceneRenderer {
       this.heroRig.legL.rotation.x = 0;
       this.heroRig.legR.position.set(0, 0.48, -0.125);
       this.heroRig.legR.rotation.x = 0;
-      this.heroRig.swordArmPivot.position.set(0.06, 0.42, 0.285);
+      this.heroRig.swordArmPivot.position.set(0.05, 0.42, 0.28);
       this.heroRig.swordArmPivot.rotation.x = 0;
       this.heroRig.swordArmPivot.rotation.y = 0;
-      this.heroRig.offArmPivot.position.set(0.04, 0.42, -0.295);
+      this.heroRig.offArmPivot.position.set(0.03, 0.42, -0.28);
       this.heroRig.offArmPivot.rotation.x = 0;
       this.heroRig.offArmPivot.rotation.y = 0;
-      this.heroRig.swordGroup.position.set(0.09, -0.155, 0);
+      this.heroRig.swordGroup.position.set(0.08, -0.155, 0);
       this.heroRig.swordGroup.rotation.set(0, 0, -0.52);
       this.heroRig.capeSegs[0].position.set(-0.02, 0.48, 0);
       this.heroRig.reviveRingMesh.visible = false;

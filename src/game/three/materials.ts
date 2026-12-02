@@ -24,6 +24,13 @@ export interface SharedMaterialBundle {
   steelMat: THREE.MeshStandardMaterial;
   darkArmorMat: THREE.MeshStandardMaterial;
   heroTunicMat: THREE.MeshStandardMaterial;
+  heroSleevePatternMat: THREE.MeshPhysicalMaterial;
+  heroCargoMat: THREE.MeshPhysicalMaterial;
+  heroSilverMat: THREE.MeshPhysicalMaterial;
+  heroSneakerUpperMat: THREE.MeshPhysicalMaterial;
+  heroSneakerMidsoleMat: THREE.MeshStandardMaterial;
+  heroSneakerOutsoleMat: THREE.MeshStandardMaterial;
+  heroSneakerLimeMat: THREE.MeshStandardMaterial;
   heroArmorTrimMat: THREE.MeshStandardMaterial;
   heroSkinMat: THREE.MeshStandardMaterial;
   heroHairMat: THREE.MeshStandardMaterial;
@@ -614,24 +621,24 @@ export function createHeroSkinTexture(maxAnisotropy: number): THREE.CanvasTextur
   canvas.height = size;
   const ctx = canvas.getContext('2d')!;
 
+  // Warm medium-tan olive complexion matching reference photo
   const grad = ctx.createLinearGradient(0, 0, 0, size);
-  grad.addColorStop(0, '#f6cca9');
-  grad.addColorStop(0.45, '#edb58c');
-  grad.addColorStop(1, '#dd9a6e');
+  grad.addColorStop(0, '#d79b73');
+  grad.addColorStop(0.5, '#c5865e');
+  grad.addColorStop(1, '#ae6e49');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
 
-  // Subtle dermal pore & warm cheekbone/subsurface shading
-  for (let i = 0; i < 140; i++) {
+  for (let i = 0; i < 160; i++) {
     const x = (i * 43 + (i % 5) * 7) % size;
     const y = (i * 61 + (i % 7) * 9) % size;
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 240, 224, 0.08)' : 'rgba(180, 105, 72, 0.06)';
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 228, 206, 0.07)' : 'rgba(138, 76, 46, 0.08)';
     ctx.fillRect(x, y, 2, 2);
   }
-  const blush = ctx.createRadialGradient(64, 70, 6, 64, 70, 50);
-  blush.addColorStop(0, 'rgba(235, 114, 92, 0.2)');
-  blush.addColorStop(1, 'rgba(235, 114, 92, 0)');
-  ctx.fillStyle = blush;
+  const warmth = ctx.createRadialGradient(64, 70, 6, 64, 70, 48);
+  warmth.addColorStop(0, 'rgba(210, 102, 74, 0.16)');
+  warmth.addColorStop(1, 'rgba(210, 102, 74, 0)');
+  ctx.fillStyle = warmth;
   ctx.fillRect(0, 0, size, size);
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -647,18 +654,147 @@ export function createHeroHairTexture(maxAnisotropy: number): THREE.CanvasTextur
   canvas.height = size;
   const ctx = canvas.getContext('2d')!;
 
-  ctx.fillStyle = '#151324';
+  // Rich natural jet-black / deep espresso hair strands
+  ctx.fillStyle = '#0e0f14';
   ctx.fillRect(0, 0, size, size);
 
   for (let x = 0; x < size; x += 2) {
     ctx.fillStyle =
       x % 8 === 0
-        ? 'rgba(147, 197, 253, 0.22)'
+        ? 'rgba(54, 46, 44, 0.28)'
         : x % 4 === 0
-          ? 'rgba(99, 102, 241, 0.14)'
-          : 'rgba(6, 7, 16, 0.42)';
+          ? 'rgba(32, 30, 36, 0.24)'
+          : 'rgba(5, 6, 9, 0.45)';
     ctx.fillRect(x, 0, 1, size);
   }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = maxAnisotropy;
+  return tex;
+}
+
+export function createHeroTealShirtTexture(maxAnisotropy: number): THREE.CanvasTexture {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+
+  const grad = ctx.createLinearGradient(0, 0, 0, size);
+  grad.addColorStop(0, '#32a0b4');
+  grad.addColorStop(0.55, '#26889b');
+  grad.addColorStop(1, '#1b6b7d');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+
+  // Cotton jersey knit weave + soft natural fold shading
+  for (let y = 0; y < size; y += 2) {
+    ctx.fillStyle = y % 4 === 0 ? 'rgba(255,255,255,0.06)' : 'rgba(8,40,48,0.09)';
+    ctx.fillRect(0, y, size, 1);
+  }
+  for (let x = 0; x < size; x += 18) {
+    const fold = ctx.createLinearGradient(x, 0, x + 16, 0);
+    fold.addColorStop(0, 'rgba(6, 36, 44, 0.14)');
+    fold.addColorStop(0.5, 'rgba(153, 246, 228, 0.08)');
+    fold.addColorStop(1, 'rgba(6, 36, 44, 0.14)');
+    ctx.fillStyle = fold;
+    ctx.fillRect(x, 0, 16, size);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = maxAnisotropy;
+  return tex;
+}
+
+export function createHeroPatternSleeveTexture(maxAnisotropy: number): THREE.CanvasTexture {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#2c93a7';
+  ctx.fillRect(0, 0, size, size);
+
+  // Subtle geometric lattice knit pattern matching right sleeve in reference photo
+  ctx.fillStyle = 'rgba(165, 243, 252, 0.24)';
+  for (let y = 4; y < size; y += 10) {
+    for (let x = ((y / 10) % 2) * 5; x < size; x += 10) {
+      ctx.fillRect(x, y, 4, 4);
+    }
+  }
+  ctx.fillStyle = 'rgba(12, 74, 90, 0.18)';
+  for (let y = 9; y < size; y += 10) {
+    for (let x = 2; x < size; x += 10) {
+      ctx.fillRect(x, y, 3, 2);
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = maxAnisotropy;
+  return tex;
+}
+
+export function createHeroCargoTexture(maxAnisotropy: number): THREE.CanvasTexture {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+
+  const grad = ctx.createLinearGradient(0, 0, 0, size);
+  grad.addColorStop(0, '#4f493d');
+  grad.addColorStop(0.55, '#413c31');
+  grad.addColorStop(1, '#312d24');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+
+  // Twill weave & subtle fabric crease lines
+  for (let i = 0; i < size; i += 2) {
+    ctx.fillStyle = i % 4 === 0 ? 'rgba(255,248,230,0.04)' : 'rgba(12,10,8,0.12)';
+    ctx.fillRect(0, i, size, 1);
+  }
+  ctx.strokeStyle = 'rgba(180, 168, 142, 0.22)';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 3]);
+  ctx.strokeRect(8, 8, size - 16, size - 16);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = maxAnisotropy;
+  return tex;
+}
+
+export function createHeroSneakerUpperTexture(maxAnisotropy: number): THREE.CanvasTexture {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#5a5f46';
+  ctx.fillRect(0, 0, size, size);
+
+  // Breathable mesh knit + darker charcoal trail overlays
+  for (let y = 0; y < size; y += 6) {
+    for (let x = (y % 12 === 0 ? 0 : 3); x < size; x += 6) {
+      ctx.fillStyle = 'rgba(30, 34, 24, 0.35)';
+      ctx.fillRect(x, y, 3, 3);
+    }
+  }
+  ctx.fillStyle = 'rgba(190, 242, 100, 0.32)';
+  ctx.fillRect(0, size - 18, size, 6);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -824,7 +960,10 @@ export function createSharedMaterials(maxAnisotropy: number): SharedMaterialBund
   const metalBump = regTex(createProceduralBumpTexture('metal'));
   const magmaCrustMap = regTex(createMagmaCrustTexture(maxAnisotropy));
 
-  const heroTunicMap = regTex(createHeroFabricTexture('tunic', maxAnisotropy));
+  const heroTunicMap = regTex(createHeroTealShirtTexture(maxAnisotropy));
+  const heroSleevePatternMap = regTex(createHeroPatternSleeveTexture(maxAnisotropy));
+  const heroCargoMap = regTex(createHeroCargoTexture(maxAnisotropy));
+  const heroSneakerUpperMap = regTex(createHeroSneakerUpperTexture(maxAnisotropy));
   const heroCapeMap = regTex(createHeroFabricTexture('cape', maxAnisotropy));
   const steelMap = regTex(createHeroArmorTexture('#a8b6c8', '#e2e8f0', maxAnisotropy));
   const darkArmorMap = regTex(createHeroArmorTexture('#1e293b', '#64748b', maxAnisotropy));
@@ -903,13 +1042,89 @@ export function createSharedMaterials(maxAnisotropy: number): SharedMaterialBund
     new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
       map: heroTunicMap,
+      roughness: 0.78,
+      metalness: 0.02,
+      bumpMap: fabricBump,
+      bumpScale: 0.024,
+      sheen: 0.65,
+      sheenRoughness: 0.56,
+      sheenColor: new THREE.Color(0x67e8f9),
+      side: THREE.DoubleSide,
+    })
+  );
+
+  const heroSleevePatternMat = regMat(
+    new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      map: heroSleevePatternMap,
+      roughness: 0.74,
+      metalness: 0.03,
+      bumpMap: fabricBump,
+      bumpScale: 0.024,
+      sheen: 0.68,
+      sheenRoughness: 0.52,
+      sheenColor: new THREE.Color(0xa5f3fc),
+    })
+  );
+
+  const heroCargoMat = regMat(
+    new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      map: heroCargoMap,
+      roughness: 0.84,
+      metalness: 0.02,
+      bumpMap: fabricBump,
+      bumpScale: 0.03,
+      sheen: 0.35,
+      sheenRoughness: 0.72,
+      sheenColor: new THREE.Color(0x9c927d),
+    })
+  );
+
+  const heroSilverMat = regMat(
+    new THREE.MeshPhysicalMaterial({
+      color: 0xe5e7eb,
+      roughness: 0.14,
+      metalness: 0.96,
+      clearcoat: 0.5,
+      clearcoatRoughness: 0.12,
+    })
+  );
+
+  const heroSneakerUpperMat = regMat(
+    new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      map: heroSneakerUpperMap,
       roughness: 0.76,
       metalness: 0.04,
       bumpMap: fabricBump,
-      bumpScale: 0.028,
-      sheen: 0.9,
-      sheenRoughness: 0.48,
-      sheenColor: new THREE.Color(0x60a5fa),
+      bumpScale: 0.022,
+    })
+  );
+
+  const heroSneakerMidsoleMat = regMat(
+    new THREE.MeshStandardMaterial({
+      color: 0xe64545,
+      roughness: 0.42,
+      metalness: 0.04,
+    })
+  );
+
+  const heroSneakerOutsoleMat = regMat(
+    new THREE.MeshStandardMaterial({
+      color: 0x1d211b,
+      roughness: 0.86,
+      metalness: 0.04,
+    })
+  );
+
+  const heroSneakerLimeMat = regMat(
+    new THREE.MeshStandardMaterial({
+      color: 0xcbe83a,
+      emissive: 0x4d6b0e,
+      emissiveIntensity: 0.25,
+      roughness: 0.36,
+      metalness: 0.08,
     })
   );
 
@@ -932,13 +1147,13 @@ export function createSharedMaterials(maxAnisotropy: number): SharedMaterialBund
     new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
       map: skinMap,
-      roughness: 0.62,
+      roughness: 0.58,
       metalness: 0.0,
-      sheen: 0.48,
-      sheenRoughness: 0.65,
-      sheenColor: new THREE.Color(0xffbfa3),
+      sheen: 0.42,
+      sheenRoughness: 0.62,
+      sheenColor: new THREE.Color(0xe69f78),
       clearcoat: 0.08,
-      clearcoatRoughness: 0.7,
+      clearcoatRoughness: 0.68,
     })
   );
 
@@ -946,13 +1161,13 @@ export function createSharedMaterials(maxAnisotropy: number): SharedMaterialBund
     new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
       map: hairMap,
-      roughness: 0.38,
-      metalness: 0.1,
+      roughness: 0.4,
+      metalness: 0.06,
       bumpMap: metalBump,
-      bumpScale: 0.016,
-      anisotropy: 0.65,
-      clearcoat: 0.34,
-      clearcoatRoughness: 0.42,
+      bumpScale: 0.014,
+      anisotropy: 0.6,
+      clearcoat: 0.28,
+      clearcoatRoughness: 0.45,
     })
   );
 
@@ -960,15 +1175,17 @@ export function createSharedMaterials(maxAnisotropy: number): SharedMaterialBund
     new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
       map: heroCapeMap,
-      emissive: 0x4c0519,
-      emissiveIntensity: 0.16,
-      roughness: 0.74,
-      metalness: 0.02,
+      emissive: 0x0e7490,
+      emissiveIntensity: 0.32,
+      roughness: 0.56,
+      metalness: 0.08,
       bumpMap: fabricBump,
-      bumpScale: 0.028,
+      bumpScale: 0.024,
       sheen: 0.92,
-      sheenRoughness: 0.48,
-      sheenColor: new THREE.Color(0xfca5a5),
+      sheenRoughness: 0.42,
+      sheenColor: new THREE.Color(0xfef08a),
+      transparent: true,
+      opacity: 0.88,
       side: THREE.DoubleSide,
     })
   );
@@ -1151,10 +1368,10 @@ export function createSharedMaterials(maxAnisotropy: number): SharedMaterialBund
 
   const heroIrisNormalMat = regMat(
     new THREE.MeshStandardMaterial({
-      color: 0x0ea5e9,
-      emissive: 0x0284c7,
-      emissiveIntensity: 0.92,
-      roughness: 0.22,
+      color: 0x3b2316,
+      emissive: 0x1c0f08,
+      emissiveIntensity: 0.25,
+      roughness: 0.18,
     })
   );
 
@@ -1380,6 +1597,13 @@ export function createSharedMaterials(maxAnisotropy: number): SharedMaterialBund
     steelMat,
     darkArmorMat,
     heroTunicMat,
+    heroSleevePatternMat,
+    heroCargoMat,
+    heroSilverMat,
+    heroSneakerUpperMat,
+    heroSneakerMidsoleMat,
+    heroSneakerOutsoleMat,
+    heroSneakerLimeMat,
     heroArmorTrimMat,
     heroSkinMat,
     heroHairMat,
