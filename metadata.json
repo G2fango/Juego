@@ -1,0 +1,8 @@
+{
+  "name": "G2fango: La Batalla",
+  "description": "Juego de acción y plataformas pixel-art: acompaña a G2fango en su batalla contra El Celular, La Ira y El Vacío usando estrategia, disciplina, lealtad y humor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
